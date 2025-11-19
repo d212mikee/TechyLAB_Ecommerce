@@ -1,0 +1,27 @@
+﻿@page
+@model WebApp.Pages.ShoppingCartModel
+@{
+}
+
+<div class="col-md-9 mt-4">
+    <main role="main" class="pb-3">
+        <section class="daily-prices-section">
+            <h2>Daily Prices</h2>
+            <div id="productList" class="product-list mt-4">
+                @foreach (var product in Model.Products)
+                {
+                    <div class="product-item" data-product="@product.ProductName.ToLower()">
+                        <div class="product-details">
+                            <span class="product-name">@product.ProductName</span>
+                            <span class="product-price">$@product.SalePrice.ToString("0.00")/kg</span>
+                            <span class="product-weight">@product.Weight kg</span>
+                        </div>
+                        <div class="product-description">
+                            @product.Description
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
+    </main>
+</div>

@@ -1,0 +1,76 @@
+﻿using LogicLayer;
+using System.Data.SqlClient;
+using System.Diagnostics;
+using System.Runtime.Intrinsics.Arm;
+
+namespace DataAccess
+{
+    public class StoreData : IstoreData
+    {
+        private readonly string connectionString;
+
+        public StoreData(string connectionString)
+        {
+            this.connectionString = connectionString;
+        }
+
+        public void AddDevice(Product device)
+        {
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                connection.Open();
+                using (SqlTransaction transaction = connection.BeginTransaction())
+                {
+
+                    try
+                    {
+                        // Insert into Product table
+                        string ProductQuery = @"INSERT INTO Product (productName, dimensions, price, description)
+                                              OUTPUT INSERTED.productID
+                                              VALUES (@ProductName, @Dimensions, @Price, @Description)";
+
+                        SqlCommand productCommand = new SqlCommand(ProductQuery, connection, transaction);
+
+                        productCommand.Parameters.AddWithValue("@ProductName", device.ProductName);
+                        productCommand.Parameters.AddWithValue("@Dimensions", device.Dimensions);
+                        productCommand.Parameters.AddWithValue("@Price", device.Price);
+                        productCommand.Parameters.AddWithValue("@Description", device.Description);
+
+                        // Execute the command and get the inserted ProductID
+                        int productID = (int)productCommand.ExecuteScalar();
+
+                        // Insert into Device table
+                        string DeviceQuery = @"INSERT INTO Devices (productID, screenSize, resolution, storage, RAM, CPU, GPU)
+                                             VALUES (@ProductID, @ScreenSize, @Resolution, @Storage, @RAM, @CPU, @GPU)";
+
+                        SqlCommand deviceCommand = new SqlCommand(DeviceQuery, connection, transaction);
+                        deviceCommand.Parameters.AddWithValue("@ProductID", productID);
+                        deviceCommand.Parameters.AddWithValue("@ScreenSize", ((Device)device).ScreenSize);
+                        deviceCommand.Parameters.AddWithValue("@Resolution", resolution);
+                        deviceCommand.Parameters.AddWithValue("@Storage", storage);
+                        deviceCommand.Parameters.AddWithValue("@RAM", RAM);
+                        deviceCommand.Parameters.AddWithValue("@CPU", CPU);
+                        deviceCommand.Parameters.AddWithValue("@GPU", GPU);
+
+                        deviceCommand.ExecuteNonQuery();
+
+
+                        transaction.Commit();
+                    }
+                    catch (Exception ex)
+                    {
+                        // Rollback the transaction if an error occurs
+                        transaction.Rollback();
+                        throw new Exception("An error occurred while adding the device: " + ex.Message);
+                    }
+                }
+            }
+        }
+
+        public void AddAccessories(Product accessories)
+        {
+
+        }
+
+    }
+}

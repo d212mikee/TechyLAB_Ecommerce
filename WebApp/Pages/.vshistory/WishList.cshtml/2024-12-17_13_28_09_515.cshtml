@@ -1,0 +1,25 @@
+﻿@page
+@model WebApp.Pages.WishlistModel
+@{
+}
+
+<div class="list-group">
+    @foreach (var product in Model.ViewWishlist)
+    {
+        <a href="#" class="list-group-item list-group-item-action active" aria-current="true">
+            <div class="d-flex w-100 justify-content-between">
+                <h5 class="mb-1">Product: @product.productName</h5>
+                <small>ID: @product.wishlistID</small>
+                <form method="post">
+                    <input type="hidden" name="ProductID" value="@product.productID" />
+                    <input type="hidden" name="ProductID" value="@product.wishlistID" />
+                    <input type="hidden" name="ProductID" value="@product.userID" />
+                    <button type="submit" name="SelectedProductID" value="@product.wishlistID">Remove</button>
+                </form>
+            </div>
+            <p class="mb-1">Price: @product.price</p>
+        </a>
+        <br>
+
+    }
+</div>

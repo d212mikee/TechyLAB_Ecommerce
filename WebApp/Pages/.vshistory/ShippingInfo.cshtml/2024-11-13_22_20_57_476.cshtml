@@ -1,0 +1,76 @@
+﻿@page
+@model WebApp.Pages.ShippingInfoModel
+@{
+}
+
+<h2>Shipping Information</h2>
+<p>Total Price: @Model.totalPrice:C</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>UserID: </th>
+            <th>ProductID: </th>
+            <th>Product Name: </th>
+            <th>Price (euros): </th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var order in Model.ViewOrder)
+        {
+            <tr>
+                <td>@order.userID</td>
+                <td>@order.productID</td>
+                <td>@order.productName</td>
+                <td>@order.price</td>
+            </tr>
+        }
+
+
+    </tbody>
+    
+</table>
+
+<form method="post" enctype="multipart/form-data">
+
+    <div class="Address">
+        <label asp-for="shipping.address" class="form-label">Address</label>
+        <span asp-validation-for="shipping.address"></span>
+        <input asp-for="shipping.address" class="form-control" id="userName" aria-describedby="emailHelp" />
+    </div><br>
+
+    <div class="City">
+        <label asp-for="shipping.city" class="form-label">City</label>
+        <span asp-validation-for="shipping.city"></span>
+        <input asp-for="shipping.city" class="form-control" id="password" aria-describedby="emailHelp" />
+    </div><br>
+
+    <div class="Zip Code">
+        <label asp-for="shipping.zipcode" class="form-label">Zip Code</label>
+        <span asp-validation-for="shipping.zipcode"></span>
+        <input asp-for="shipping.zipcode" class="form-control" id="email" aria-describedby="emailHelp" />
+    </div><br>
+
+    <div class="Country">
+        <label asp-for="shipping.country" class="form-label">Country</label>
+        <span asp-validation-for="shipping.country"></span>
+        <select asp-for="shipping.country" class="form-control" asp-items="Html.GetEnumSelectList<DomainLayer.Enums.CountryList>()">
+            <option value="">Select a Country</option>
+        </select>
+    </div><br>
+
+    <div class="PhoneNumber">
+        <label asp-for="shipping.phoneNumber" class="form-label">Phone Number</label>
+        <span asp-validation-for="shipping.phoneNumber"></span>
+        <input asp-for="shipping.phoneNumber" class="form-control" id="address" aria-describedby="emailHelp" />
+    </div><br>
+
+    <input type="hidden" asp-for="orderID" />  @* to save the productID for on post*@
+    <button class="btn3 btn-outline-success my-2 my-sm-0" style="margin-top: 20px;" asp-page-handler="PostCheckOut" type="submit">Checkout Order</button>
+
+</form>
+
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

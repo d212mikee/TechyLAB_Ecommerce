@@ -1,0 +1,39 @@
+﻿using DomainLayer;
+using DomainLayer.Interfaces;
+using LogicLayer.ManagementInterfaces;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace LogicLayer.Management
+{
+    public class UserManagement : IuserManagement
+    {
+        private readonly IuserData userData;
+
+        public UserManagement(IuserData userData)
+        { 
+            this.userData = userData; 
+        }
+
+        public async Task<bool> AuthenticateUser(string userName, string password)
+        {
+            Person person = new Person(userName, password);
+            return await userData.AuthenticateUser(person);
+        }
+
+        public void AddUser(string username, string fullName, string lastName, string password, string email, int phoneNumber, PersonEnum role)
+        {
+            Person person = new Person(username, fullName, lastName, password, email, phoneNumber, role);
+            userData.AddUser(person);
+        }
+
+        public int GetUserID(string userName) 
+        {
+            Person person = new Person(userName);
+            return userData.GetUserID(person);
+        }
+    }
+}

@@ -1,0 +1,16 @@
+﻿using DomainLayer.ClassModels;
+using DomainLayer.Objects;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace DomainLayer.Interfaces
+{
+    public interface IOrderData
+    {
+        void AddToCart(Order order, int productID);
+        List<OrderList> GetOrderByUserID(Person user);
+    }
+}

@@ -1,0 +1,100 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using LogicLayer;
+using LogicLayer.ManagementInterfaces;
+using DomainLayer.ClassModels;
+using DomainLayer;
+using DomainLayer.Discounts;
+
+namespace WebApp.Pages
+{
+    public class ShoppingCartModel : PageModel
+    {
+        private readonly IOrderManagement orderManagement;
+        [BindProperty(SupportsGet = true)]
+        public int userID { get; set; }
+        [BindProperty(SupportsGet = true)]
+        public int orderID { get; set; }
+        [BindProperty]
+        public OrderList orderList { get; set; }
+        [BindProperty]
+        public List<OrderList> ViewOrder { get; set; } = new List<OrderList>();
+        public decimal totalPrice { get; set; }
+        public decimal discountedTotalPrice { get; set; }
+
+
+        public ShoppingCartModel(IOrderManagement orderManagement)
+        {
+            this.orderManagement = orderManagement;
+        }
+
+        public async Task<IActionResult> OnGet()
+        {
+            if (!User.Identity.IsAuthenticated)
+            {
+
+                ViewData["Message"] = "Please Sign In to start shopping";
+                return RedirectToPage("/SignIn"); // Redirect to login if not authenticated
+
+            }
+
+            var userIDClaim = User.FindFirst("UserID");
+
+            if (userIDClaim == null)
+            {
+                throw new Exception("User ID claim not found.");
+            }
+
+            var userID = int.Parse(userIDClaim.Value); // Get the user ID from claims
+
+
+            ViewOrder = orderManagement.GetOrderByUserID(userID, User.Identity.IsAuthenticated);
+
+            totalPrice = ViewOrder.Sum(order => order.price);
+            await ApplyAutomaticDiscountIfEligible(orderID, totalPrice);
+
+
+
+            return Page(); 
+
+        }
+
+        public IActionResult OnPost(int orderID, int productID)
+        {
+
+            var userIDClaim = User.FindFirst("UserID");
+            if (userIDClaim == null)
+            {
+                throw new Exception("User ID claim not found.");
+            }
+
+            var userID = int.Parse(userIDClaim.Value);
+
+            orderManagement.RemoveFromCart(orderID, productID);
+
+            ViewOrder = orderManagement.GetOrderByUserID(userID, User.Identity.IsAuthenticated);
+            totalPrice = ViewOrder.Sum(order => order.price);
+            
+
+            return RedirectToPage("/Index");
+        }
+
+        public async Task ApplyAutomaticDiscountIfEligible(int orderID, decimal totalPrice)
+        {
+            if (totalPrice >= 2000m)
+            {
+                
+                var discountType = new AutoDeal();
+
+                await orderManagement.ApplyAutomaticDiscountOnWeb(orderID, discountType, totalPrice);
+            }
+            else
+            {
+                // No discount applied, do nothing
+            }
+
+            discountedTotalPrice = ViewOrder.Sum(order => order.price);
+        }
+    }
+        
+}

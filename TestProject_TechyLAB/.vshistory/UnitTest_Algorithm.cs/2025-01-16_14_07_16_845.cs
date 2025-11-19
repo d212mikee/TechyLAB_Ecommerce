@@ -1,0 +1,131 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using DataAccess;
+using DataAccess.Respositories;
+using DataAccess.TestRepo;
+using DomainLayer;
+using DomainLayer.ClassModels;
+using DomainLayer.Interfaces;
+using LogicLayer.Management;
+using LogicLayer.ManagementInterfaces;
+using Moq;
+
+namespace TestProject_TechyLAB
+{
+    [TestClass]
+    public class UnitTest_Algorithm
+    {
+        private AlgorithmManagement algorithmManagement;
+
+        private Mock<IStoreData> storeData;
+        private Mock<IOrderData> orderData;
+
+
+        [TestInitialize]
+        public void Initialize()
+        {
+
+            //var testOrder = new DataAccess.TestRepo.TestOrder();
+            //orderData = testOrder.GetMockOrderData().Object;
+            orderData = new Mock<IOrderData>();
+            storeData = new Mock<IStoreData>();
+          
+
+            algorithmManagement = new AlgorithmManagement(orderData.Object, storeData.Object);
+        }
+
+        [TestMethod]
+        public void Test_GetOrderHistoryByUserID_Returns_Valid_OrderHistory()
+        {
+            // Arrange
+            int userID = 1;
+
+            // Mocking the order history to return a specific product
+            var expectedOrderHistory = new List<OrderList>
+            {
+                new OrderList { orderID = 1, productID = 101, productName = "Device", price = 10.00m }
+            };
+
+            // Setting up the mock to return the expected order history
+            orderData.Setup(m => m.GetOrderHistoryByUserID(It.IsAny<Person>())).Returns(expectedOrderHistory);
+
+            // Act
+            var result = algorithmManagement.GetOrderHistoryByUserID(userID);
+
+            // Assert
+            Assert.IsNotNull(result); // Ensures result is not null
+            Assert.AreEqual(expectedOrderHistory.Count, result.Count); // Ensures the count matches
+            Assert.AreEqual(expectedOrderHistory[0].productID, result[0].productID); // Ensures productID matches
+            Assert.AreEqual(expectedOrderHistory[0].productName, result[0].productName); // Ensures productName matches
+        }
+
+        [TestMethod]
+        public void Test_RecommendProductsByUserHistory_Returns_Valid_Recommendations()
+        {
+            // Arrange
+            int userID = 1;
+
+            // Mocking order history with a sample product
+            orderData.Setup(m => m.GetOrderHistoryByUserID(It.IsAny<Person>()))
+                .Returns(new List<OrderList>
+                {
+                    new OrderList { orderID = 1, productID = 101, productName = "Device", price = 10.00m }
+                });
+
+            // Mocking store data with similar products
+            storeData.Setup(m => m.GetAllProducts()).Returns(new List<Product>
+            {
+                new Product ( 1,  "Device 1",  "30cm",  1000.00m,  ProductType.Device,  "null" ),
+                    new Product ( 2,  "Device 2",  "30cm",  1000.00m,  ProductType.Device,  "null" ),
+                    new Product ( 3,  "Ac 1",  "30cm",  100.00m,  ProductType.Accessories,  "null" ),
+                    new Product ( 4,  "Ac 2",  "30cm",  1000.00m,  ProductType.Accessories,  "null" )
+            });
+
+            var algorithmManagement = new AlgorithmManagement(orderData.Object, storeData.Object);
+
+            var result = algorithmManagement.RecommendProductsByUserHistory(userID);
+
+            // Assert
+            Assert.IsNotNull(result);
+            Assert.AreEqual(2, result.Count); // Expecting 1 recommended product
+            Assert.IsTrue(result.Exists(p => p.ProductID == 2)); // Checking if productID 2 is in the recommendations
+        }
+
+        [TestMethod]
+        public void Test_GetProductsWithSimilarName_Returns_Similar_Products()
+        {
+            // Arrange
+            var productName = "Device"; // The product name to search for
+            var expectedProducts = new List<Product>
+            {
+                new Product ( 1,  "Device 1",  "30cm",  1000.00m,  ProductType.Device,  "null" ),
+                new Product ( 2,  "Device 2",  "30cm",  1000.00m,  ProductType.Device,  "null" )
+            };
+
+            // Mock the GetAllProducts method to return a list of products, including the expected ones
+            
+            storeData.Setup(m => m.GetAllProducts()).Returns(new List<Product>
+            {
+                new Product ( 1,  "Device 1",  "30cm",  1000.00m,  ProductType.Device,  "null" ),
+                new Product ( 2,  "Device 2",  "30cm",  1000.00m,  ProductType.Device,  "null" ),
+                new Product ( 3,  "Ac 1",  "30cm",  100.00m,  ProductType.Accessories,  "null" ),
+                new Product ( 4,  "Ac 2",  "30cm",  1000.00m,  ProductType.Accessories,  "null" )
+            });
+
+            // Act
+            var result = algorithmManagement.GetProductsWithSimilarName(productName);
+
+            // Assert
+            Assert.IsNotNull(result); // Ensure result is not null
+            Assert.AreEqual(expectedProducts.Count, result.Count); // Ensure the count matches
+            
+        }
+
+
+
+
+    }
+}

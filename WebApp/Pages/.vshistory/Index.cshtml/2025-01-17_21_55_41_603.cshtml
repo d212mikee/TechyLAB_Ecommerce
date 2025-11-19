@@ -1,0 +1,240 @@
+﻿@page
+@using DomainLayer
+@model IndexModel
+@{
+    ViewData["Title"] = "Home page";
+}
+
+<div class="text-center">
+
+    @if (User?.Identity?.IsAuthenticated == true)
+    {
+        
+
+        @if (Model.TopPurchasedProducts != null && Model.TopPurchasedProducts.Count > 0)
+        {
+            <div class="text-center">
+                <p class="display-6">
+                    Enjoy shopping at TechyLAB.
+                    <br>
+                </p><br>
+                <h1 class="display-3 my-4">Top Purchased Products:</h1>
+                <br><br>
+
+
+            </div>
+
+            <div class="row">
+                @foreach (Product product in Model.TopPurchasedProducts)
+                {
+                    <div class="col-md-4">
+                        
+                        <div class="card mb-4 shadow-sm">
+                            <img src="@(!string.IsNullOrEmpty(product.Image) ? product.Image : "https://cdn-icons-png.flaticon.com/512/3567/3567018.png")" class="card-img-top" alt="Product Image">
+                            <div class="card-body">
+                                <h5 class="card-title">@product.ProductName</h5>
+                                <p class="card-text">Price: $@product.Price</p>
+                                @product.ProductType.ToString()
+                                @* @typeof(Device).ToString() *@
+                                @if (product.ProductType == ProductType.Device)
+                                {
+                                    <h5 class="card-title">
+                                        <a asp-page="DeviceDetails" asp-route-productName="@product.ProductName">View Details</a>
+                                    </h5>
+                                }
+                                else if (product.ProductType == ProductType.Accessories)
+                                {
+                                    <h5 class="card-title">
+                                        <a asp-page="AccessoriesDetails" asp-route-productName="@product.ProductName">View Details</a>
+                                    </h5>
+                                }
+                                
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+
+
+        @if (Model.SimilarProducts != null && Model.SimilarProducts.Count > 0)
+        {
+            <div class="text-center">
+                <h1 class="display-3 my-4">Hey! You might need these:</h1>
+                <br><br>
+            </div>
+
+            <div class="row">
+                @foreach (Product product in Model.SimilarProducts)
+                {
+                    <div class="col-md-4">
+                        <div class="card mb-4 shadow-sm">
+                            <img src="@(!string.IsNullOrEmpty(product.Image) ? product.Image : "https://cdn-icons-png.flaticon.com/512/3567/3567018.png")" class="card-img-top" alt="Product Image">
+                            <div class="card-body">
+                                <h5 class="card-title">@product.ProductName</h5>
+                                <p class="card-text">Price: $@product.Price</p>
+                                @product.ProductType.ToString()
+                                @* @typeof(Device).ToString() *@
+                                @if (product.ProductType == ProductType.Device)
+                                {
+                                    <h5 class="card-title">
+                                        <a asp-page="DeviceDetails" asp-route-productName="@product.ProductName">View Details</a>
+                                    </h5>
+                                }
+                                else if (product.ProductType == ProductType.Accessories)
+                                {
+                                    <h5 class="card-title">
+                                        <a asp-page="AccessoriesDetails" asp-route-productName="@product.ProductName">View Details</a>
+                                    </h5>
+                                }
+
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+
+        @if (Model.WishlistedSimilarProducts != null && Model.WishlistedSimilarProducts.Count > 0)
+        {
+            <div class="text-center">
+                <h1 class="display-3 my-4">Similar price.. Based from your Wishlist.</h1>
+                <br><br>
+            </div>
+
+            <div class="row">
+                @foreach (Product product in Model.WishlistedSimilarProducts)
+                {
+                    <div class="col-md-4">
+                        <div class="card mb-4 shadow-sm">
+                            <img src="@(!string.IsNullOrEmpty(product.Image) ? product.Image : "https://cdn-icons-png.flaticon.com/512/3567/3567018.png")" class="card-img-top" alt="Product Image">
+                            <div class="card-body">
+                                <h5 class="card-title">@product.ProductName</h5>
+                                <p class="card-text">Price: $@product.Price</p>
+                                @product.ProductType.ToString()
+                                @* @typeof(Device).ToString() *@
+                                @if (product.ProductType == ProductType.Device)
+                                {
+                                    <h5 class="card-title">
+                                        <a asp-page="DeviceDetails" asp-route-productName="@product.ProductName">View Details</a>
+                                    </h5>
+                                }
+                                else if (product.ProductType == ProductType.Accessories)
+                                {
+                                    <h5 class="card-title">
+                                        <a asp-page="AccessoriesDetails" asp-route-productName="@product.ProductName">View Details</a>
+                                    </h5>
+                                }
+
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+
+        @if (Model.WishlistedSimilarProductsByCPU != null && Model.WishlistedSimilarProductsByCPU.Count > 0)
+        {
+            <div class="text-center">
+                <h1 class="display-3 my-4">Similar peforming CPU.. Based from your Wishlist.</h1>
+                <br><br>
+            </div>
+
+            <div class="row">
+                @foreach (Product product in Model.WishlistedSimilarProductsByCPU)
+                {
+                    <div class="col-md-4">
+                        <div class="card mb-4 shadow-sm">
+                            <img src="@(!string.IsNullOrEmpty(product.Image) ? product.Image : "https://cdn-icons-png.flaticon.com/512/3567/3567018.png")" class="card-img-top" alt="Product Image">
+                            <div class="card-body">
+                                <h5 class="card-title">@product.ProductName</h5>
+                                <p class="card-text">Price: $@product.Price</p>
+                                @product.ProductType.ToString()
+                                
+                                @if (product.ProductType == ProductType.Device)
+                                {
+                                    <h5 class="card-title">
+                                        <a asp-page="DeviceDetails" asp-route-productName="@product.ProductName">View Details</a>
+                                    </h5>
+                                }
+
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+
+        @if (Model.WishlistedSimilarProductsByGPU != null && Model.WishlistedSimilarProductsByGPU.Count > 0)
+        {
+            <div class="text-center">
+                <h1 class="display-3 my-4">Equivalent GPU for Gaming.. Based from your Wishlist.</h1>
+                <br><br>
+            </div>
+
+            <div class="row">
+                @foreach (Product product in Model.WishlistedSimilarProductsByCPU)
+                {
+                    <div class="col-md-4">
+                        <div class="card mb-4 shadow-sm">
+                            <img src="@(!string.IsNullOrEmpty(product.Image) ? product.Image : "https://cdn-icons-png.flaticon.com/512/3567/3567018.png")" class="card-img-top" alt="Product Image">
+                            <div class="card-body">
+                                <h5 class="card-title">@product.ProductName</h5>
+                                <p class="card-text">Price: $@product.Price</p>
+                                @product.ProductType.ToString()
+
+                                @if (product.ProductType == ProductType.Device)
+                                {
+                                    <h5 class="card-title">
+                                        <a asp-page="DeviceDetails" asp-route-productName="@product.ProductName">View Details</a>
+                                    </h5>
+                                }
+
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        
+        
+    }
+
+    else
+    {
+        <div class="text-center">
+            <p class="display-6">
+                Please Sign In to Start Shopping.
+                <br><br> <b>You can find anything you can think of only at TechyLAB!</b>
+            </p>
+            <h1 class="display-3 my-4">Top Purchased Products</h1>
+        </div>
+
+        @if (Model.TopPurchasedProducts != null && Model.TopPurchasedProducts.Count > 0)
+        {
+            <div class="row">
+                @foreach (DomainLayer.Product product in Model.TopPurchasedProducts)
+                {
+                    <div class="col-md-4">
+                        <div class="card mb-4 shadow-sm">
+                            <div class="card-body">
+                                <h5 class="card-title">@product.ProductName</h5>
+                                <p class="card-text">Price: $@product.Price</p>
+                                @if (product is DomainLayer.Device)
+                                {
+                                    <a asp-page="DeviceDetails" asp-route-productName="@product.ProductName">View Details</a>
+                                }
+                                else if (product is DomainLayer.Accessories)
+                                {
+                                    <a asp-page="AccessoriesDetails" asp-route-productName="@product.ProductName">View Details</a>
+                                }
+
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    }
+    
+</div>

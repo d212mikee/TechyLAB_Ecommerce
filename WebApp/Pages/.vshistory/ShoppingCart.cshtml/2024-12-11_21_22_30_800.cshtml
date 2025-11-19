@@ -1,0 +1,38 @@
+﻿@page
+@model WebApp.Pages.ShoppingCartModel
+@{
+}
+
+<form method="get" asp-page="/OrderHistory">
+    <input type="hidden" asp-for="totalPrice" />
+    <button class="btn3 btn-outline-success my-2 my-sm-0" style="margin-top: 20px;" type="submit">All My Orders</button>
+</form>
+<br /><br />
+
+<form method="get" asp-page="/ShippingInfo">
+    <input type="hidden" asp-for="discountedTotalPrice" />
+    <button class="btn3 btn-outline-success my-2 my-sm-0" style="margin-top: 20px;" type="submit">Check Out</button>
+</form>
+<br>
+<b class="mb-1">Total Price: @Model.discountedTotalPrice </b>
+<div class="list-group">
+    @foreach (var product in Model.ViewOrder)
+    {        
+        <a href="#" class="list-group-item list-group-item-action active" aria-current="true">
+            <div class="d-flex w-100 justify-content-between">
+                <h5 class="mb-1">Product: @product.productName</h5>
+                <small>ID: @product.productID</small>
+                <form method="post">
+                    <input type="hidden" name="OrderID" value="@product.orderID" />
+                    <input type="hidden" name="ProductID" value="@product.productID" />
+                    <button type="submit" name="SelectedProductID" value="@product.productID">Remove</button>
+                </form>
+            </div>
+            <p class="mb-1">Price: @product.price</p>
+            <small>@product.orderID</small>
+        </a>
+        <br>
+        
+    }
+</div>
+

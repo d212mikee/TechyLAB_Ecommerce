@@ -1,0 +1,52 @@
+﻿@page
+@model WebApp.Pages.RegisterModel
+@{
+}
+
+@if (!(Model.person == null))
+{
+    <div class="alert alert-success" role="alert">
+        Thank you for registering, @Model.person.UserName.<br>
+        Please Sign In to continue.
+    </div>
+}
+
+<form method="post" enctype="multipart/form-data">
+
+    <div class="UserName">
+        <label asp-for="person.UserName" class="form-label">UserName</label>
+        <span asp-validation-for="person.UserName"></span>
+        <input asp-for="person.UserName" class="form-control" id="userName" aria-describedby="emailHelp" />
+    </div><br>
+
+    <div class="FirstName">
+        <label asp-for="person.FirstName" class="form-label">First Name</label>
+        <span asp-validation-for="person.FirstName"></span>
+        <input asp-for="person.FirstName" class="form-control" id="password" aria-describedby="emailHelp" />
+    </div><br>
+
+    <div class="Email">
+        <label asp-for="person.LastName" class="form-label">Last Name</label>
+        <span asp-validation-for="Person.email"></span>
+        <input asp-for="Person.email" class="form-control" id="email" aria-describedby="emailHelp" />
+    </div><br>
+
+    <div class="PhoneNumber">
+        <label asp-for="Person.phoneNumber" class="form-label">Phone Number</label>
+        <span asp-validation-for="Person.phoneNumber"></span>
+        <input asp-for="Person.phoneNumber" class="form-control" id="phoneNumber" aria-describedby="emailHelp" />
+    </div><br>
+
+    <div class="Address">
+        <label asp-for="Person.address" class="form-label">Address</label>
+        <span asp-validation-for="Person.address"></span>
+        <input asp-for="Person.address" class="form-control" id="address" aria-describedby="emailHelp" />
+    </div><br>
+
+
+    <div class="col-12">
+        <button class="btn btn-primary" type="Register">Register</button>
+    </div>
+
+
+</form>

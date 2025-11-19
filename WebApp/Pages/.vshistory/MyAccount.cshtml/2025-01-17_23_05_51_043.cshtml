@@ -1,0 +1,58 @@
+﻿@page
+@model WebApp.Pages.MyAccountModel
+@{
+}
+
+<h2>Update my Personal Details: </h2>
+
+<form method="post" enctype="multipart/form-data">
+
+    <div class="Address">
+        <label asp-for="personalDetails.UserName" class="form-label">UserName:</label>
+        <span asp-validation-for="personalDetails.UserName"></span>
+        <input asp-for="personalDetails.UserName" class="form-control" id="userName" aria-describedby="emailHelp" />
+    </div><br>
+
+    <div class="City">
+        <label asp-for="personalDetails.FirstName" class="form-label">FirstName:</label>
+        <span asp-validation-for="personalDetails.FirstName"></span>
+        <input asp-for="personalDetails.FirstName" class="form-control" id="password" aria-describedby="emailHelp" />
+    </div><br>
+
+    <div class="Zip Code">
+        <label asp-for="personalDetails.LastName" class="form-label">LastName;</label>
+        <span asp-validation-for="personalDetails.LastName"></span>
+        <input asp-for="personalDetails.LastName" class="form-control" id="email" aria-describedby="emailHelp" />
+    </div><br>
+
+   
+
+    <div class="PhoneNumber">
+        <label asp-for="personalDetails.Password" class="form-label">Password:</label>
+        <span asp-validation-for="personalDetails.Password"></span>
+        <input asp-for="personalDetails.Password" class="form-control" id="address" aria-describedby="emailHelp" />
+    </div><br>
+
+    <div class="PhoneNumber">
+        <label asp-for="personalDetails.Email" class="form-label">Email:</label>
+        <span asp-validation-for="personalDetails.Email"></span>
+        <input asp-for="personalDetails.Email" class="form-control" id="address" aria-describedby="emailHelp" />
+    </div><br>
+
+    <div class="PhoneNumber">
+        <label asp-for="personalDetails.PhoneNumber" class="form-label">Phone Number</label>
+        <span asp-validation-for="personalDetails.PhoneNumber"></span>
+        <input asp-for="personalDetails.PhoneNumber" class="form-control" id="address" aria-describedby="emailHelp" />
+    </div><br>
+
+    
+    <div class="col-12">
+        <button class="btn btn-primary" type="submit">Update Details</button>
+    </div>
+
+</form>
+
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

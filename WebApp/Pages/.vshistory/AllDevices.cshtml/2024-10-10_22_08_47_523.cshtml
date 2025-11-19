@@ -1,0 +1,27 @@
+﻿@page
+@model WebApp.Pages.AllDevicesModel
+@{
+}
+
+<div class="text-center">
+    <h1 class="display-4 mb-3">
+        All your Dream Devices are right here!
+    </h1>
+</div>
+
+<div class="row row-cols-1 row-cols-md-4 g-4">
+    @foreach (DomainLayer.Product device in Model.StoreInventory)
+    {
+        <div class="col">
+            <div class="card h-100">
+                <img src="@(!string.IsNullOrEmpty(device.Image) ? device.Image : "https://cdn-icons-png.flaticon.com/512/234/234107.png")" class="card-img-top" alt="Product Image">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <a asp-page="DeviceDetails" asp-route-productName="@device.ProductName">View Details</a>
+                    </h5>
+                    <b class="card-text">@device.ProductName : @device.Description</b>
+                </div>
+            </div>
+        </div>
+    }
+</div>

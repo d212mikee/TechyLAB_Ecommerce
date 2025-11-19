@@ -1,0 +1,17 @@
+﻿@page
+@model WebApp.Pages.DeviceDetailsModel
+@{
+}
+
+<div class="text-center">
+    <h1 class="display-4">Product: @Model.deviceDetails.productName (@Model.deviceDetails.price Euros) @Model.productID</h1>
+    <p>@Model.deviceDetails.description Stock: @Model.deviceDetails.stockAmount</p>
+    <img src="@(!string.IsNullOrEmpty(Model.deviceDetails.image) ? Model.deviceDetails.image : "https://cdn-icons-png.flaticon.com/512/234/234107.png")" class="fixed-size-img" alt="Product Image">
+    <br><br>
+    <form method="post">
+        <input type="hidden" asp-for="deviceDetails.productID" />  @* to save the productID for on post*@
+        @* <input type="hidden" asp-for="productName" /> *@
+        <button class="btn3 btn-outline-success my-2 my-sm-0" style="margin-top: 20px;" asp-page-handler="AddToCart" type="submit">Add To Cart</button>
+    </form>
+
+</div>

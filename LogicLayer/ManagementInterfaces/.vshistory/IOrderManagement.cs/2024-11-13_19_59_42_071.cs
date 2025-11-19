@@ -1,0 +1,17 @@
+﻿using DomainLayer.ClassModels;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace LogicLayer.ManagementInterfaces
+{
+    public interface IOrderManagement
+    {
+        void AddToCart(int userID, int productID);
+        List<OrderList> GetOrderByUserID(int userID, bool isAuthenticated);
+        int GetActiveOrderID(int userID);
+
+    }
+}

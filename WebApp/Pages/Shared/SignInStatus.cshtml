@@ -1,0 +1,15 @@
+﻿@if (User?.Identity?.IsAuthenticated == true)
+{
+    <div style="display: flex; align-items: center; gap: 10px;">
+        <li class="nav-item">
+            <a class="nav-link" style="color:#eaefd3" asp-area="" asp-page="/MyAccount">My Account</a>
+        </li>
+        <form method="post" class="form-inline" asp-page="/SignOut">
+            <button type="submit" class="btn btn-outline-primary" style="width:100px;">Sign Out</button>
+        </form>
+    </div>
+}
+else
+{
+    <a class="btn btn-outline-primary" style="width:100px;" asp-page="/SignIn">Sign In</a>
+}

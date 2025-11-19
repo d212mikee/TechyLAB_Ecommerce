@@ -1,0 +1,29 @@
+﻿@page
+@model WebApp.Pages.SignInModel
+@{
+}
+
+<form method="post">
+
+    <div class="Username">
+        <label asp-for="person.UserName" class="form-label">Username</label>
+        <span asp-validation-for="person.UserName"></span>
+        <input asp-for="person.UserName" class="form-control" id="userName" aria-describedby="emailHelp" />
+    </div><br>
+
+    <div class="Password">
+        <label asp-for="person.Password" class="form-label">Password</label>
+        <span asp-validation-for="person.Password"></span>
+        <input asp-for="person.Password" class="form-control" id="password" aria-describedby="emailHelp" />
+    </div><br>
+
+    <a class="btn" asp-area="btn" asp-page="/Register">Register Account</a>
+
+    <div class="col-12">
+        <button class="btn btn-primary" type="Login" value="SignIn">Sign In</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

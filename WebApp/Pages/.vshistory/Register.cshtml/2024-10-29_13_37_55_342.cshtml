@@ -1,0 +1,62 @@
+﻿@page
+@model WebApp.Pages.RegisterModel
+@{
+}
+
+@if (!(Model.person == null))
+{
+    <div class="alert alert-success" role="alert">
+        Thank you for registering, @Model.person.UserName.<br>
+        Please Sign In to continue.
+    </div>
+}
+
+<form method="post" enctype="multipart/form-data">
+
+    <div class="UserName">
+        <label asp-for="person.UserName" class="form-label">UserName</label>
+        <span asp-validation-for="person.UserName"></span>
+        <input asp-for="person.UserName" class="form-control" id="userName" aria-describedby="emailHelp" />
+    </div><br>
+
+    <div class="FirstName">
+        <label asp-for="person.FirstName" class="form-label">First Name</label>
+        <span asp-validation-for="person.FirstName"></span>
+        <input asp-for="person.FirstName" class="form-control" id="password" aria-describedby="emailHelp" />
+    </div><br>
+
+    <div class="LastName">
+        <label asp-for="person.LastName" class="form-label">Last Name</label>
+        <span asp-validation-for="person.LastName"></span>
+        <input asp-for="person.LastName" class="form-control" id="email" aria-describedby="emailHelp" />
+    </div><br>
+
+    <div class="Password">
+        <label asp-for="person.Password" class="form-label">Password</label>
+        <span asp-validation-for="person.Password"></span>
+        <input asp-for="person.Password" class="form-control" id="phoneNumber" aria-describedby="emailHelp" />
+    </div><br>
+
+    <div class="Email">
+        <label asp-for="person.Email" class="form-label">Address</label>
+        <span asp-validation-for="person.Email"></span>
+        <input asp-for="person.Email" class="form-control" id="address" aria-describedby="emailHelp" />
+    </div><br>
+
+    <div class="PhoneNumber">
+        <label asp-for="person.PhoneNumber" class="form-label">Address</label>
+        <span asp-validation-for="person.PhoneNumber"></span>
+        <input asp-for="person.PhoneNumber" class="form-control" id="address" aria-describedby="emailHelp" />
+    </div><br>
+
+
+    <div class="col-12">
+        <button class="btn btn-primary" type="Register">Register</button>
+    </div>
+
+
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

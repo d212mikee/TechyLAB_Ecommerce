@@ -1,0 +1,19 @@
+﻿using DomainLayer;
+using DomainLayer.ClassModels;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace LogicLayer.ManagementInterfaces
+{
+    public interface IUserManagement
+    {
+        Task<bool> AuthenticateUser(string userName, string password);
+        void AddUser(string username, string firstName, string lastName, string password, string email, int phoneNumber, PersonEnum role);
+        public int GetUserID(string userName);
+        bool UserHaveAddress(int userID);
+        ShippingDetails GetShippingDetails(int userID);
+    }
+}

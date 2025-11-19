@@ -1,0 +1,72 @@
+﻿@page
+@model WebApp.Pages.AllDevicesModel
+@{
+}
+
+<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#staticBackdrop">
+    Look For Something🔍
+</button>
+
+<div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="staticBackdropLabel">Modal title</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                ...
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary">Understood</button>
+            </div>
+        </div>
+    </div>
+</div>
+<br />
+<br />
+
+<div class="text-center">
+    <h1 class="display-4 mb-3">
+        All your Dream Devices are right here!
+    </h1>
+</div>
+
+<div class="row row-cols-1 row-cols-md-4 g-4">
+    @foreach (DomainLayer.Product device in Model.StoreInventory)
+    {
+        <div class="col">
+            <div class="card h-100">
+                <img src="@(!string.IsNullOrEmpty(device.Image) ? device.Image : "https://cdn-icons-png.flaticon.com/512/3567/3567018.png")" class="card-img-top" alt="Product Image">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <a asp-page="DeviceDetails" asp-route-productName="@device.ProductName">View Details</a>
+                    </h5>
+                    <b class="card-text">@device.ProductName : @device.Description</b>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<nav aria-label="Page navigation">
+    <ul class="pagination justify-content-center">
+        <li class="page-item @(Model.currentPage == 1 ? "disabled" : "")">
+            <a class="page-link" asp-page="./AllDevices" asp-route-currentPage="@(Model.currentPage - 1)" aria-label="Previous">
+                <span aria-hidden="true">&laquo;</span>
+            </a>
+        </li>
+        @for (int i = 1; i <= Model.totalPages; i++)
+        {
+            <li class="page-item @(Model.currentPage == i ? "active" : "")">
+                <a class="page-link" asp-page="./AllDevices" asp-route-currentPage="@i">@i</a>
+            </li>
+        }
+        <li class="page-item @(Model.currentPage == Model.totalPages ? "disabled" : "")">
+            <a class="page-link" asp-page="./AllDevices" asp-route-currentPage="@(Model.currentPage + 1)" aria-label="Next">
+                <span aria-hidden="true">&raquo;</span>
+            </a>
+        </li>
+    </ul>
+</nav>

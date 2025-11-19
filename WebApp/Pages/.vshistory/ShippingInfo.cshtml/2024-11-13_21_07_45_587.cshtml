@@ -1,0 +1,32 @@
+﻿@page
+@model WebApp.Pages.ShippingInfoModel
+@{
+}
+
+<h2>Shipping Information</h2>
+<p>Total Price: @Model.totalPrice:C</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>UserID: </th>
+            <th>ProductID: </th>
+            <th>Product Name: </th>
+            <th>Price (euros): </th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var order in Model.ViewOrder)
+        {
+            <tr>
+                <td>@order.userID</td>
+                <td>@order.productID</td>
+                <td>@order.productName</td>
+                <td>@order.price</td>
+            </tr>
+        }
+
+
+    </tbody>
+    
+</table>

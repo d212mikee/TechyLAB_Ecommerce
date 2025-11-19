@@ -1,0 +1,61 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using DomainLayer.ClassModels;
+using LogicLayer;
+using LogicLayer.Management;
+using LogicLayer.ManagementInterfaces;
+
+namespace WebApp.Pages
+{
+    public class AccessoriesDetailsModel : PageModel
+    {
+
+        [BindProperty(Name = "productID")]
+        public int productID { get; set; }
+        public int userID { get; set; }
+        public string productName { get; set; }
+
+        [BindProperty]
+        public ProductDetails accessoriesDetails { get; set; } = default!;
+
+        private readonly IStoreManagement storeManagement;
+        private readonly IOrderManagement orderManagement;
+
+        public AccessoriesDetailsModel(IStoreManagement storeManagement, IOrderManagement orderManagement)
+        {
+            this.storeManagement = storeManagement;
+            this.orderManagement = orderManagement;
+        }
+
+        public void OnGet(string productName)
+        {
+            //this.productID = productID;
+            accessoriesDetails = storeManagement.GetAccessoriesDetails(productName);
+            productID = storeManagement.GetProductID(productName);
+        }
+
+        public IActionResult OnPostAddToCart()
+        {
+            if (!User.Identity.IsAuthenticated)
+            {
+                return RedirectToPage("/SignIn"); // Redirect to login if not authenticated
+            }
+
+            var userIDClaim = User.FindFirst("UserID");
+            if (userIDClaim == null)
+            {
+                throw new Exception("User ID claim not found.");
+            }
+
+            var userID = int.Parse(userIDClaim.Value); // Get the user ID from claims
+
+
+            // Call the AddToCart method to insert the order and order details
+            orderManagement.AddToCart(userID, productID);
+            storeManagement.DecreaseStock(productID);
+
+            return RedirectToPage("/Index");
+        }
+
+    }
+}

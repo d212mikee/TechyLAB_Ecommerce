@@ -1,0 +1,37 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace DomainLayer.Objects
+{
+    public class Review
+    {
+        private int reviewID;
+        private string review;
+        private int rating;
+        private int productID;
+        private int userID;
+
+        public Review(string review, int rating, int productID, int userID)
+        {
+            this.review = review;
+            this.rating = rating;
+            this.productID = productID;
+            this.userID = userID;
+        }
+
+        public int ReviewID
+        { get { return reviewID; } }
+        public string Reviews
+        { get { return review; } }
+        public int Rating
+        { get { return rating; } }
+        public int ProductID
+        { get { return productID; } }
+        public int UserID
+        { get { return userID; } }
+
+    }
+}

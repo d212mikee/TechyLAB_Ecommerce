@@ -1,0 +1,103 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using DomainLayer;
+using DomainLayer.ClassModels;
+
+namespace LogicLayer
+{
+    public class StoreManagement : IStoreManagement
+    {
+        private readonly IStoreData storeData;
+
+        public StoreManagement(IStoreData storeData)
+        {
+            this.storeData = storeData;
+        }
+
+        public void AddDevice(String productName, String dimensions, decimal price, String description, ProductType productType, int stockAmount, string image, String screenSize, String resolution, String storage, String RAM, String CPU, String GPU)
+        {
+            Product device = new Device(productName, dimensions, price, description, productType, stockAmount, image, screenSize, resolution, storage, RAM, CPU, GPU);
+            storeData.AddDevice(device);
+
+        }
+
+        public void AddAccessories(String productName, String dimensions, decimal price, String description, ProductType productType, int stockAmount, string image, String material, String fragility)
+        {
+            Product accessories = new Accessories(productName, dimensions, price, description, productType, stockAmount, image, material, fragility);
+            storeData.AddAccessories(accessories);
+
+
+        }
+
+        public void RemoveProduct(int productID)
+        {
+            Product product = new Product(productID);
+            storeData.RemoveProduct(product);
+            
+        }
+
+        public List<Product>GetAllProducts()
+        { 
+            return storeData.GetAllProducts();
+        }
+
+        public async Task<List<Product>> GetAllDevices()
+        {
+            return await storeData.GetAllDevices();
+        }
+
+        public async Task<List<Product>> GetAllAccessories()
+        {
+            return await storeData.GetAllAccessories();
+        }
+
+        public void UpdateDevice(int productID, String productName, String dimensions, decimal price, String description, int stockAmount, string image, String screenSize, String resolution, String storage, String RAM, String CPU, String GPU)
+        {
+            Product device = new Device(productID, productName, dimensions, price, description, stockAmount, image, screenSize, resolution, storage, RAM, CPU, GPU);
+            storeData.UpdateDevice(device);
+
+        }
+
+        public void UpdateAccessories(int productID, String productName, String dimensions, decimal price, String description, int stockAmount, string image, String material, String fragility)
+        {
+            Product accessories = new Accessories(productID, productName, dimensions, price, description, stockAmount, image, material, fragility);
+            storeData.UpdateDevice(accessories);
+
+        }
+
+        public ProductDetails GetDeviceDetails(int productID)
+        {  
+            return storeData.GetDeviceDetails(productID);
+        }
+
+        public ProductDetails GetDeviceDetails(string productName)
+        {
+            return storeData.GetDeviceDetails(productName);
+        }
+
+        public ProductDetails GetAccessoriesDetails(string productName)
+        {
+            return storeData.GetAccessoriesDetails(productName);
+        }
+
+        public DataRow GetDeviceById(int productID)
+        {
+            return storeData.GetDeviceById(productID);
+        }
+        public DataRow GetAccessoriesById(int productID)
+        {
+            return storeData.GetAccessoriesById(productID);
+        }
+
+        public int GetProductID(string productName)
+        {
+            return storeData.GetProductID(productName);
+        }
+
+
+    }
+}

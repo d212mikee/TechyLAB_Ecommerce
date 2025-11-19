@@ -1,0 +1,197 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Data.Common;
+using System.Data.SqlClient;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using DomainLayer;
+using DomainLayer.ClassModels;
+using DomainLayer.Interfaces;
+using DomainLayer.Objects;
+using LogicLayer;
+using Microsoft.Extensions.Configuration;
+
+namespace DataAccess.Respositories
+{
+    public class OrderDAL : IOrderData
+    {
+        private readonly string connectionString;
+
+        public OrderDAL(IConfiguration configuration)
+        {
+            connectionString = configuration.GetConnectionString("DefaultConnection");
+        }
+
+        public void AddToCart(Order order, int productID) 
+        {
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                connection.Open();
+                SqlTransaction transaction = connection.BeginTransaction();
+
+                try
+                {
+                    int orderID = GetExistingOrderID(order.UserID, connection, transaction);
+                    if (orderID == 0)
+                    {
+                        // Insert new order if no existing order is found
+                        string insertOrderQuery = "INSERT INTO [Order] (userID, status) OUTPUT INSERTED.orderID VALUES (@userID, @status)";
+                        using (SqlCommand orderCommand = new SqlCommand(insertOrderQuery, connection, transaction))
+                        {
+                            orderCommand.Parameters.AddWithValue("@userID", order.UserID);
+                            orderCommand.Parameters.AddWithValue("@status", order.Status.ToString());
+
+                            orderID = (int)orderCommand.ExecuteScalar();
+                        }
+                    }
+                    OrderItem orderItem = new OrderItem(orderID, productID);
+
+                    // Insert order details
+                    string insertOrderDetailsQuery = "INSERT INTO [OrderItem] (orderID, productID) VALUES (@orderID, @productID)";
+                    using (SqlCommand detailCommand = new SqlCommand(insertOrderDetailsQuery, connection, transaction))
+                    {
+                        detailCommand.Parameters.AddWithValue("@orderID", orderItem.OrderID);
+                        detailCommand.Parameters.AddWithValue("@productID", orderItem.ProductID);
+                        detailCommand.ExecuteNonQuery();
+                    }
+
+                    transaction.Commit();
+                    //CalculateTotalPrice(orderID);
+
+
+                }
+                catch
+                {
+                    transaction.Rollback();
+                    throw;
+                }
+            }
+        }
+
+        private int GetExistingOrderID(int userID, SqlConnection connection, SqlTransaction transaction)
+        {
+            string query = @"SELECT TOP 1 orderID
+                     FROM [Order]
+                     WHERE userID = @userID AND status = @statusProgress";
+
+            using (SqlCommand command = new SqlCommand(query, connection, transaction))
+            {
+                command.Parameters.AddWithValue("@userID", userID);
+                command.Parameters.AddWithValue("@statusProgress", StatusEnum.Progress.ToString());
+
+                if (transaction != null)
+                {
+                    command.Transaction = transaction;
+                }
+
+                object result = command.ExecuteScalar();
+                if (result != null)
+                {
+                    return (int)result;
+                }
+            }
+            return 0;
+        }
+
+        public List<OrderList> GetOrderByUserID(Person user)
+        {
+            var orderList = new List<OrderList>();
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                connection.Open();
+
+                string query = @"SELECT o.userID, o.orderID, od.productID, p.productName, p.price
+                                 FROM [Order] o
+                                 JOIN OrderItem od ON o.orderID = od.orderID
+                                 JOIN Product p ON od.productID = p.productID
+                                 WHERE o.userID = @userID AND o.status = @statusProgress";
+                SqlCommand command = new SqlCommand(query, connection);
+                command.Parameters.AddWithValue("@userID", user.UserID);
+                command.Parameters.AddWithValue("@statusProgress", StatusEnum.Progress.ToString());
+
+
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        var orderDetails = new OrderList
+                        {
+                            userID = Convert.ToInt32(reader["userID"]),
+                            orderID = Convert.ToInt32(reader["orderID"]),
+                            productID = Convert.ToInt32(reader["productID"]),
+                            productName = reader["productName"].ToString(),
+                            price = Convert.ToDecimal(reader["price"])
+                        };
+                        orderList.Add(orderDetails);
+                    }
+                }
+            }
+            return orderList;
+        }
+
+        public int GetActiveOrderID(int userID)
+        {
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                connection.Open();
+
+                string query = "SELECT TOP 1 orderID FROM [Order] WHERE userID = @userID AND status = @statusProgress";
+                SqlCommand command = new SqlCommand(query, connection);
+                command.Parameters.AddWithValue("@userID", userID);
+                command.Parameters.AddWithValue("@statusProgress", StatusEnum.Progress.ToString());
+
+                object result = command.ExecuteScalar();
+                if (result != null && result != DBNull.Value)
+                {
+                    return Convert.ToInt32(result);
+                }
+                else
+                {
+                    return 0;
+                }
+            }
+        }
+
+        public void OrderCheckout(Order order)
+        {
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                connection.Open(); 
+                using (SqlTransaction transaction = connection.BeginTransaction())
+                {
+                    try
+                    {
+ 
+                        string combinedUpdateQuery = @"
+                            UPDATE [Order]
+                            SET orderDate = @orderDate,
+                                totalPrice = @totalPrice,
+                                status = @status
+                            WHERE orderID = @orderID";  
+
+                        using (SqlCommand command = new SqlCommand(combinedUpdateQuery, connection, transaction))
+                        {
+                            command.Parameters.AddWithValue("@orderDate", order.OrderDate);  
+                            command.Parameters.AddWithValue("@totalPrice", order.TotalPrice);  
+                            command.Parameters.AddWithValue("@status", StatusEnum.Processed.ToString());  
+                            command.Parameters.AddWithValue("@orderID", order.OrderID);  
+
+                            command.ExecuteNonQuery();
+                        }
+
+                        
+                        transaction.Commit();
+                    }
+                    catch (Exception)
+                    {
+                        
+                        transaction.Rollback();
+                        throw;  
+                    }
+                }
+            }
+        }
+    }
+}

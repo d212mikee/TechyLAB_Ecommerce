@@ -1,0 +1,49 @@
+﻿@page
+@model WebApp.Pages.ShoppingCartModel
+@{
+}
+
+@* <div class="col-md-9 mt-4">
+    <main role="main" class="pb-3">
+        <section class="daily-prices-section">
+            <h2>Shopping Cart:</h2>
+            <div id="productList" class="product-list mt-4">
+                @foreach (var product in Model.ViewOrder)
+                {
+                    <div class="product-item" data-product="@product.orderID">
+                        <div class="product-details">
+                            <span class="product-name">Product ID: @product.productID</span>
+                            <span class="product-price">Product: @product.productName</span>
+                            <span class="product-weight">Price: @product.price euro</span>
+                        </div> 
+                        <div class="product-description">
+                            
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
+    </main>
+</div> *@
+<form method="post">
+    <input type="hidden" asp-for="orderID" />  @* to save the productID for on post*@
+    <button class="btn3 btn-outline-success my-2 my-sm-0" style="margin-top: 20px;" asp-page="/ShippingInfo" type="submit">Checkout Order</button>
+</form>
+<br>
+<div class="list-group">
+    @foreach (var product in Model.ViewOrder)
+    {        
+        <a href="#" class="list-group-item list-group-item-action active" aria-current="true">
+            <div class="d-flex w-100 justify-content-between">
+                <h5 class="mb-1">Product: @product.productName</h5>
+                <small>ID: @product.productID</small>
+                <a class="btn btn-outline-primary" style="width:100px;" asp-page="/SignIn">Remove</a>
+            </div>
+            <p class="mb-1">Price: @product.price</p>
+            <small>@product.orderID</small>
+        </a>
+        <br>
+        
+    }
+</div>
+

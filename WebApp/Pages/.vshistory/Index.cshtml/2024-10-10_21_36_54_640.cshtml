@@ -1,0 +1,35 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Home page";
+}
+
+<div class="text-center">
+
+    @if (User?.Identity?.IsAuthenticated == true)
+    {
+        <div class="text-center">
+            <h1 class="display-3 my-4">Hello There! </h1>
+            <p class="display-6">
+                Enjoy shopping at TechyLAB.
+                <br><br> <b>"Any sufficiently advanced technology is indistinguishable from magic." - (Arthur C. Clarke)</b>
+            </p><br>
+            <h1 class="display-3 my-4">Recommended For You!</h1>
+
+
+
+
+        </div>
+    }
+    else
+    {
+        <div class="text-center">
+            <h1 class="display-3 my-4">Hello!</h1>
+            <p class="display-6">
+                Please Sign In to Start Shopping.
+                <br><br> <b>You can find anything you can think of only at MediaFAM!</b>
+            </p>
+        </div>
+    }
+    
+</div>

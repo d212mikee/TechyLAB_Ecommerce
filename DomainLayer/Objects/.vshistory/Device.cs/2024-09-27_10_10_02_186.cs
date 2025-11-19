@@ -1,0 +1,59 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace LogicLayer
+{
+    public class Device : Product
+    {
+        private String screenSize { get; set; } //for passing to razor pages
+        private String resolution { get; set; }
+        private String storage { get; set; }
+        private String RAM { get; set; }
+        private String CPU { get; set; }
+        private String GPU { get; set; }
+
+        public Device(String productName, String dimensions, decimal price, String description, ProductType productType, String screenSize, String resolution, String storage, String RAM, String CPU, String GPU)
+        : base(productName, dimensions, price, description, productType)
+        {
+            this.screenSize = screenSize;
+            this.resolution = resolution;
+            this.storage = storage;
+            this.RAM = RAM;
+            this.CPU = CPU;
+            this.GPU = GPU;
+        }
+
+        public Device(String productName, String dimensions, decimal price, String description, int stockAmount, string image, String screenSize, String resolution, String storage, String RAM, String CPU, String GPU)
+        : base(productName, dimensions, price, description, stockAmount, image)
+        {
+            this.screenSize = screenSize;
+            this.resolution = resolution;
+            this.storage = storage;
+            this.RAM = RAM;
+            this.CPU = CPU;
+            this.GPU = GPU;
+        }
+
+        public override String details()
+        {
+            return base.details() + " CPU: " + this.CPU + "Screen Size: " + this.screenSize + "Storage: " + this.storage;
+        }
+
+        public string ScreenSize
+        { get { return screenSize; } }
+        public String Resolution
+        { get { return resolution; } }
+        public String Storage
+        { get { return storage; } }
+        public String Ram
+        { get { return RAM; } }
+        public String Cpu
+        { get { return CPU; } }
+        public String Gpu
+        { get { return GPU; } }
+    }
+}

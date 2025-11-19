@@ -1,0 +1,82 @@
+﻿@page
+@model WebApp.Pages.ShippingInfoModel
+@{
+}
+
+<h2>Shipping Information</h2>
+<p>Total Price: @Model.totalPrice:C</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>UserID: </th>
+            <th>ProductID: </th>
+            <th>Product Name: </th>
+            <th>Price (euros): </th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var order in Model.ViewOrder)
+        {
+            <tr>
+                <td>@order.userID</td>
+                <td>@order.productID</td>
+                <td>@order.productName</td>
+                <td>@order.price</td>
+            </tr>
+        }
+
+
+    </tbody>
+    
+</table>
+
+<form method="post" enctype="multipart/form-data">
+
+    <div class="UserName">
+        <label asp-for="shipping.address" class="form-label">UserName</label>
+        <span asp-validation-for="shipping.address"></span>
+        <input asp-for="shipping.address" class="form-control" id="userName" aria-describedby="emailHelp" />
+    </div><br>
+
+    <div class="FirstName">
+        <label asp-for="shipping.city" class="form-label">First Name</label>
+        <span asp-validation-for="shipping.city"></span>
+        <input asp-for="shipping.city" class="form-control" id="password" aria-describedby="emailHelp" />
+    </div><br>
+
+    <div class="LastName">
+        <label asp-for="shipping.zipcode" class="form-label">Last Name</label>
+        <span asp-validation-for="shipping.zipcode"></span>
+        <input asp-for="shipping.zipcode" class="form-control" id="email" aria-describedby="emailHelp" />
+    </div><br>
+
+    <div class="Password">
+        <label asp-for="person.Password" class="form-label">Password</label>
+        <span asp-validation-for="person.Password"></span>
+        <input asp-for="person.Password" class="form-control" id="phoneNumber" aria-describedby="emailHelp" />
+    </div><br>
+
+    <div class="Email">
+        <label asp-for="person.Email" class="form-label">Email</label>
+        <span asp-validation-for="person.Email"></span>
+        <input asp-for="person.Email" class="form-control" id="address" aria-describedby="emailHelp" />
+    </div><br>
+
+    <div class="PhoneNumber">
+        <label asp-for="person.PhoneNumber" class="form-label">Phone Number</label>
+        <span asp-validation-for="person.PhoneNumber"></span>
+        <input asp-for="person.PhoneNumber" class="form-control" id="address" aria-describedby="emailHelp" />
+    </div><br>
+
+
+    <div class="col-12">
+        <button class="btn btn-primary" type="Register">Register</button>
+    </div>
+
+
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

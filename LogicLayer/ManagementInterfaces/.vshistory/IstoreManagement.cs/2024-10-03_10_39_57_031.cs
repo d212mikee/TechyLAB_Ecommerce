@@ -1,0 +1,17 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace LogicLayer
+{
+    public interface IstoreManagement
+    {
+        void AddDevice(String productName, String dimensions, decimal price, String description, int stockAmount, string image, String screenSize, String resolution, String storage, String RAM, String CPU, String GPU);
+        void AddAccessories(String productName, String dimensions, decimal price, String description, int stockAmount, string image, String material, String fragility);
+        void RemoveProduct(Product product);
+
+
+    }
+}

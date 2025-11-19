@@ -1,0 +1,93 @@
+﻿@page
+@model WebApp.Pages.AllAccessoriesModel
+@{
+}
+
+<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#staticBackdrop">
+    Look For Something🔍
+</button>
+
+<div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="staticBackdropLabel">Search For A Product: </h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="get">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="SearchQuery" class="form-label">Search Query</label>
+                        <input type="text" class="form-control" id="SearchQuery" name="SearchQuery" value="@Model.SearchQuery" placeholder="Enter product name">
+                    </div>
+                    <div class="mb-3">
+                        <label for="MinPrice" class="form-label">Minimum Price</label>
+                        <input type="number" class="form-control" id="MinPrice" name="MinPrice" value="@Model.MinPrice" placeholder="Enter minimum price" step="0.01">
+                    </div>
+                    <div class="mb-3">
+                        <label for="MaxPrice" class="form-label">Maximum Price</label>
+                        <input type="number" class="form-control" id="MaxPrice" name="MaxPrice" value="@Model.MaxPrice" placeholder="Enter maximum price" step="0.01">
+                    </div>
+                    <div class="mb-3">
+                        <label for="SortOrder" class="form-label">Sort Order</label>
+                        <select class="form-select" id="SortOrder" name="SortOrder">
+                            <option value="">None</option>
+                            <option value="asc" selected="@(Model.SortOrder == "asc")">Price: Low to High</option>
+                            <option value="desc" selected="@(Model.SortOrder == "desc")">Price: High to Low</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="reset" class="btn btn-secondary" data-bs-dismiss="modal">Reset Filter</button>
+                    <button type="submit" class="btn btn-primary">Apply Filter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<br />
+<br />
+
+<div class="text-center">
+    <h1 class="display-4 mb-3">
+        Hey! You might need these.
+    </h1>
+</div>
+
+<div class="row row-cols-1 row-cols-md-4 g-4">
+    @foreach (DomainLayer.Product accessories in Model.StoreInventory)
+    {
+        <div class="col">
+            <div class="card h-100">
+                <img src="@(!string.IsNullOrEmpty(accessories.Image) ? accessories.Image : "https://cdn-icons-png.flaticon.com/512/3567/3567018.png")" class="card-img-top" alt="Product Image">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <a asp-page="AccessoriesDetails" asp-route-productName="@accessories.ProductName">View Details</a>
+                    </h5>
+                    <b class="card-text">@accessories.ProductName : @accessories.Description</b>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<nav aria-label="Page navigation">
+    <ul class="pagination justify-content-center">
+        <li class="page-item @(Model.currentPage == 1 ? "disabled" : "")">
+            <a class="page-link" asp-page="./AllAccessories" asp-route-CurrentPage="@(Model.currentPage - 1)" aria-label="Previous">
+                <span aria-hidden="true">&laquo;</span>
+            </a>
+        </li>
+        @for (int i = 1; i <= Model.totalPages; i++)
+        {
+            <li class="page-item @(Model.currentPage == i ? "active" : "")">
+                <a class="page-link" asp-page="./AllAccessories" asp-route-CurrentPage="@i">@i</a>
+            </li>
+        }
+        <li class="page-item @(Model.currentPage == Model.totalPages ? "disabled" : "")">
+            <a class="page-link" asp-page="./AllAccessories" asp-route-CurrentPage="@(Model.currentPage + 1)" aria-label="Next">
+                <span aria-hidden="true">&raquo;</span>
+            </a>
+        </li>
+    </ul>
+</nav>

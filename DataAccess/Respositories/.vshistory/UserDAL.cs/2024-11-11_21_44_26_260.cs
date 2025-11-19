@@ -1,0 +1,117 @@
+﻿using DomainLayer;
+using DomainLayer.Interfaces;
+using Microsoft.Extensions.Configuration;
+using System;
+using System.Collections.Generic;
+using System.Data.SqlClient;
+using System.Linq;
+using System.Text;
+using System.Security.Cryptography;
+using System.Threading.Tasks;
+using System.Transactions;
+
+namespace DataAccess.Respositories
+{
+    public class UserDAL : IUserData
+    {
+        private readonly string connectionString;
+
+        public UserDAL(IConfiguration configuration)
+        {
+            connectionString = configuration.GetConnectionString("DefaultConnection");
+        }
+
+        public async Task<bool> AuthenticateUser(Person person)
+        {
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                await connection.OpenAsync();
+
+                // Retrieve salt and hashed password from the database
+                string query = "SELECT passwordSalt, passwordHash FROM Users WHERE userName = @UserName";
+                using (SqlCommand command = new SqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@UserName", person.UserName);
+
+                    using (SqlDataReader reader = await command.ExecuteReaderAsync())
+                    {
+                        if (await reader.ReadAsync())
+                        {
+                            string storedSalt = reader.GetString(0); // PasswordSalt
+                            string storedHashedPassword = reader.GetString(1); // PasswordHash
+
+                            // Rehash the input password with the stored salt
+                            using (var sha256 = SHA256.Create())
+                            {
+                                byte[] passwordBytes = Encoding.UTF8.GetBytes(person.Password + storedSalt);
+                                byte[] computedHashBytes = sha256.ComputeHash(passwordBytes);
+                                string computedHash = Convert.ToBase64String(computedHashBytes);
+
+                                // Compare computed hash with stored hash
+                                return computedHash == storedHashedPassword;
+                            }
+                        }
+                        else
+                        {
+                            // User not found
+                            return false;
+                        }
+                    }
+                }
+            }
+        }
+
+        public void AddUser(Person person)
+        {
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                try
+                {
+                    connection.Open();
+
+                    string query = @"INSERT INTO Users (userName, firstName, lastName, passwordSalt, passwordHash, email, phoneNumber, role)
+                        VALUES (@UserName, @FirstName, @LastName, @PasswordSalt, @PasswordHash, @Email, @PhoneNumber, @Role)";
+                    SqlCommand command = new SqlCommand(query, connection);
+                    command.Parameters.AddWithValue("@UserName", person.UserName);
+                    command.Parameters.AddWithValue("@FirstName", person.FirstName);
+                    command.Parameters.AddWithValue("@LastName", person.LastName);
+                    command.Parameters.AddWithValue("@PasswordSalt", person.PasswordSalt);
+                    command.Parameters.AddWithValue("@PasswordHash", person.PasswordHash);
+                    command.Parameters.AddWithValue("@Email", person.Email);
+                    command.Parameters.AddWithValue("@PhoneNumber", person.PhoneNumber);
+                    command.Parameters.AddWithValue("@Role", PersonEnum.User.ToString());
+
+                    command.ExecuteNonQuery();
+                }
+                catch (Exception ex)
+                {
+                    throw new Exception("An error occurred while adding the user: " + ex.Message, ex);
+                }
+            }
+        }
+
+        public int GetUserID(Person person)
+        {
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                connection.Open();
+
+                string query = "SELECT userID FROM Users WHERE userName = @userName";
+                SqlCommand command = new SqlCommand(query, connection);
+                command.Parameters.AddWithValue("@userName", person.UserName);
+
+                object result = command.ExecuteScalar();
+                if (result != null && result != DBNull.Value)
+                {
+                    return Convert.ToInt32(result);
+                }
+                else
+                {
+                    throw new ArgumentException("Invalid user name");
+                }
+            }
+        }
+
+
+    }
+}

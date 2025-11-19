@@ -1,0 +1,32 @@
+﻿using DomainLayer.ClassModels;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks; 
+
+namespace DomainLayer
+{
+    public interface IStoreData
+    {
+        void AddDevice(Product device);
+        void AddAccessories(Product accessories);
+        void RemoveProduct(Product product);
+        void UpdateDevice(Product device);
+        void UpdateAccessories(Product accessories);
+        List<Product> GetAllProducts();
+        Task<List<Product>> GetAllDevices();
+        Task<List<Product>> GetAllAccessories();
+        ProductDetails GetDeviceDetails(int productID);
+        ProductDetails GetDeviceDetails(string productName);
+        ProductDetails GetAccessoriesDetails(string productName);
+        DataRow GetDeviceById(int productID);
+        DataRow GetAccessoriesById(int productID);
+        int GetProductID(string productName);
+        void DecreaseStock(Product product);
+        Product GetProductByID(int productID);
+
+
+    }
+}

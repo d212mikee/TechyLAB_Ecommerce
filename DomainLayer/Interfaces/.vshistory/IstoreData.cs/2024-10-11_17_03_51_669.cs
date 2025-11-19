@@ -1,0 +1,23 @@
+﻿using DomainLayer.ClassModels;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks; 
+
+namespace DomainLayer
+{
+    public interface IstoreData
+    {
+        void AddDevice(Product device);
+        void AddAccessories(Product accessories);
+        void RemoveProduct(Product product);
+        void UpdateDevice(Product device);
+        List<Product> GetAllProducts();
+        Task<List<Product>> GetAllDevices();
+        Task<List<Product>> GetAllAccessories();
+        ProductDetails GetDeviceDetails(int productID);
+
+
+    }
+}

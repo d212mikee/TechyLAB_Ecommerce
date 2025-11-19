@@ -1,0 +1,27 @@
+﻿@page
+@model WebApp.Pages.AllAccessoriesModel
+@{
+}
+
+<div class="text-center">
+    <h1 class="display-4 mb-3">
+        Hey! You might need these.
+    </h1>
+</div>
+
+<div class="row row-cols-1 row-cols-md-4 g-4">
+    @foreach (DomainLayer.Product accessories in Model.StoreInventory)
+    {
+        <div class="col">
+            <div class="card h-100">
+                <img src="@(!string.IsNullOrEmpty(accessories.Image) ? accessories.Image : "https://cdn-icons-png.flaticon.com/512/3567/3567018.png")" class="card-img-top" alt="Product Image">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <a asp-page="DeviceDetails" asp-route-productName="@accessories.ProductName">View Details</a>
+                    </h5>
+                    <b class="card-text">@accessories.ProductName : @accessories.Description</b>
+                </div>
+            </div>
+        </div>
+    }
+</div>

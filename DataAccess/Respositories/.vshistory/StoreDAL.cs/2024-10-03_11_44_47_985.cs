@@ -1,0 +1,175 @@
+﻿using DomainLayer;
+using LogicLayer;
+using Microsoft.Extensions.Configuration;
+using System.Data.SqlClient;
+using System.Diagnostics;
+using System.Runtime.Intrinsics.Arm;
+
+namespace DataAccess
+{
+    public class StoreDAL : IstoreData
+    {
+        private readonly string connectionString;
+
+        public StoreDAL(IConfiguration configuration)
+        {
+            connectionString = configuration.GetConnectionString("DefaultConnection");
+        }
+
+        public void AddDevice(Product device)
+        {
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                connection.Open();
+                using (SqlTransaction transaction = connection.BeginTransaction())
+                {
+
+                    try
+                    {
+                        // Insert into Product table
+                        string ProductQuery = @"INSERT INTO Product (productName, dimensions, price, description, stockAmount, image)
+                                              OUTPUT INSERTED.productID
+                                              VALUES (@ProductName, @Dimensions, @Price, @Description, @StockAmount, @Image)";
+
+                        SqlCommand productCommand = new SqlCommand(ProductQuery, connection, transaction);
+
+                        productCommand.Parameters.AddWithValue("@ProductName", device.ProductName);
+                        productCommand.Parameters.AddWithValue("@Dimensions", device.Dimensions);
+                        productCommand.Parameters.AddWithValue("@Price", device.Price);
+                        productCommand.Parameters.AddWithValue("@Description", device.Description);
+                        productCommand.Parameters.AddWithValue("@StockAmount", device.StockAmount);
+                        productCommand.Parameters.AddWithValue("@image", device.Image);
+
+                        // Execute the command and get the inserted ProductID
+                        int productID = (int)productCommand.ExecuteScalar();
+
+                        // Insert into Device table
+                        string DeviceQuery = @"INSERT INTO Device (productID, screenSize, resolution, storage, RAM, CPU, GPU)
+                                             VALUES (@ProductID, @ScreenSize, @Resolution, @Storage, @RAM, @CPU, @GPU)";
+
+                        SqlCommand deviceCommand = new SqlCommand(DeviceQuery, connection, transaction);
+                        deviceCommand.Parameters.AddWithValue("@ProductID", productID);
+                        deviceCommand.Parameters.AddWithValue("@ScreenSize", ((Device)device).ScreenSize);
+                        deviceCommand.Parameters.AddWithValue("@Resolution", ((Device)device).Resolution);
+                        deviceCommand.Parameters.AddWithValue("@Storage", ((Device)device).Storage);
+                        deviceCommand.Parameters.AddWithValue("@RAM", ((Device)device).Ram);
+                        deviceCommand.Parameters.AddWithValue("@CPU", ((Device)device).Cpu);
+                        deviceCommand.Parameters.AddWithValue("@GPU", ((Device)device).Gpu);
+
+                        deviceCommand.ExecuteNonQuery();
+
+
+                        transaction.Commit();
+                    }
+                    catch (Exception ex)
+                    {
+                        // Rollback the transaction if an error occurs
+                        transaction.Rollback();
+                        throw new Exception("An error occurred while adding the device: " + ex.Message);
+                    }
+                }
+            }
+        }
+
+        public void AddAccessories(Product accessories)
+        {
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                connection.Open();
+                using (SqlTransaction transaction = connection.BeginTransaction())
+                {   
+
+                    try
+                    {
+                        // Insert into Product table
+                        string ProductQuery = @"INSERT INTO Product (productName, dimensions, price, description, stockAmount, image)
+                                              OUTPUT INSERTED.productID
+                                              VALUES (@ProductName, @Dimensions, @Price, @Description, @StockAmount, @Image)";
+
+                        SqlCommand productCommand = new SqlCommand(ProductQuery, connection, transaction);
+
+                        productCommand.Parameters.AddWithValue("@ProductName", accessories.ProductName);
+                        productCommand.Parameters.AddWithValue("@Dimensions", accessories.Dimensions);
+                        productCommand.Parameters.AddWithValue("@Price", accessories.Price);
+                        productCommand.Parameters.AddWithValue("@Description", accessories.Description);
+                        productCommand.Parameters.AddWithValue("@StockAmount", accessories.StockAmount);
+                        productCommand.Parameters.AddWithValue("@StockAmount", accessories.Image);
+
+                        // Execute the command and get the inserted ProductID
+                        int productID = (int)productCommand.ExecuteScalar();
+
+                        // Insert into Device table
+                        string DeviceQuery = @"INSERT INTO Accessories (productID, material, fragility)
+                                             VALUES (@ProductID, @Material, @Fragility)";
+
+                        SqlCommand deviceCommand = new SqlCommand(DeviceQuery, connection, transaction);
+                        deviceCommand.Parameters.AddWithValue("@ProductID", productID);
+                        deviceCommand.Parameters.AddWithValue("@Material", ((Accessories)accessories).Material);
+                        deviceCommand.Parameters.AddWithValue("@Fragility", ((Accessories)accessories).Fragility);
+
+                        deviceCommand.ExecuteNonQuery();
+
+
+                        transaction.Commit();
+                    }
+                    catch (Exception ex)
+                    {
+                        // Rollback the transaction if an error occurs
+                        transaction.Rollback();
+                        throw new Exception("An error occurred while adding the device: " + ex.Message);
+                    }
+                }
+            }
+        }
+
+        public void RemoveProduct(Product product)
+        {
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                connection.Open();
+                using (SqlTransaction transaction = connection.BeginTransaction())
+                {
+                    try
+                    {
+                        // Determine the product type and delete from the appropriate table
+                        if (product.ProductType == ProductType.Device)
+                        {
+                            string deleteDeviceQuery = @"DELETE FROM Device WHERE productID = @ProductID";
+                            using (SqlCommand deviceCommand = new SqlCommand(deleteDeviceQuery, connection, transaction))
+                            {
+                                deviceCommand.Parameters.AddWithValue("@ProductID", product.ProductID);
+                                deviceCommand.ExecuteNonQuery();
+                            }
+                        }
+                        else if (product.ProductType == ProductType.Accessories)
+                        {
+                            string deleteAccessoriesQuery = @"DELETE FROM Accessories WHERE productID = @ProductID";
+                            using (SqlCommand accessoriesCommand = new SqlCommand(deleteAccessoriesQuery, connection, transaction))
+                            {
+                                accessoriesCommand.Parameters.AddWithValue("@ProductID", product.ProductID);
+                                accessoriesCommand.ExecuteNonQuery();
+                            }
+                        }
+
+                        // Delete from the base Product table
+                        string deleteProductQuery = @"DELETE FROM Product WHERE productID = @ProductID";
+                        using (SqlCommand productCommand = new SqlCommand(deleteProductQuery, connection, transaction))
+                        {
+                            productCommand.Parameters.AddWithValue("@ProductID", product.ProductID);
+                            productCommand.ExecuteNonQuery();
+                        }
+
+                        transaction.Commit();
+                    }
+                    catch (Exception ex)
+                    {
+                        transaction.Rollback();
+                        Console.WriteLine($"Exception: {ex.Message}");
+                        throw;
+                    }
+                }
+            }
+        }
+
+    }
+}

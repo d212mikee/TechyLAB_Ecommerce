@@ -1,0 +1,85 @@
+﻿using DomainLayer;
+using DomainLayer.Interfaces;
+using Microsoft.Extensions.Configuration;
+using System;
+using System.Collections.Generic;
+using System.Data.SqlClient;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace DataAccess.Respositories
+{
+    public class UserDAL : IuserData
+    {
+        private readonly string connectionString;
+
+        public UserDAL(IConfiguration configuration)
+        {
+            connectionString = configuration.GetConnectionString("DefaultConnection");
+        }
+
+        public async Task<bool> AuthenticateUser(Person person)
+        {
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                await connection.OpenAsync();
+                string query = "SELECT COUNT(*) FROM Users WHERE userName = @UserName AND password = @Password";
+
+                using (SqlCommand command = new SqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@Username", person.UserName);
+                    command.Parameters.AddWithValue("@Password", person.Password);
+
+                    int count = (int)await command.ExecuteScalarAsync();
+                    return count == 1;
+                }
+            }
+        }
+
+        public void AddUser(Person person)
+        {
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                connection.Open();
+
+                string query = @"INSERT INTO person (userName, firstName, lastName, password, email, phoneNumber, role)
+                    VALUES (@UserName, @FirstName, @LastName, @Password, @Email, @PhoneNumber, @Role)";
+                SqlCommand command = new SqlCommand(query, connection);
+                command.Parameters.AddWithValue("@UserName", person.UserName);
+                command.Parameters.AddWithValue("@FirstName", person.FirstName);
+                command.Parameters.AddWithValue("@LastName", person.LastName);
+                command.Parameters.AddWithValue("@Password", person.Password);
+                command.Parameters.AddWithValue("@Email", person.Email);
+                command.Parameters.AddWithValue("@PhoneNumber", person.PhoneNumber);
+                command.Parameters.AddWithValue("@Role", person.Role);
+
+                command.ExecuteNonQuery();
+            }
+        }
+
+        public int GetUserID(Person person)
+        {
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                connection.Open();
+
+                string query = "SELECT userID FROM person WHERE userName = @userName";
+                SqlCommand command = new SqlCommand(query, connection);
+                command.Parameters.AddWithValue("@userName", person.UserName);
+
+                object result = command.ExecuteScalar();
+                if (result != null && result != DBNull.Value)
+                {
+                    return Convert.ToInt32(result);
+                }
+                else
+                {
+                    throw new ArgumentException("Invalid user name");
+                }
+            }
+        }
+
+
+    }
+}

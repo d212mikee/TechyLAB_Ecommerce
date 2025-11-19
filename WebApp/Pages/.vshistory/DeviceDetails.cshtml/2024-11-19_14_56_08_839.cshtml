@@ -1,0 +1,56 @@
+﻿@page
+@model WebApp.Pages.DeviceDetailsModel
+@{
+}
+
+<div class="text-center">
+    <h1 class="display-4">@Model.deviceDetails.productName (@Model.deviceDetails.price Euros) ID: @Model.deviceDetails.productID</h1>
+    <p>@Model.deviceDetails.description (CPU: @Model.deviceDetails.CPU, Storage: @Model.deviceDetails.storage) Stock: @Model.deviceDetails.stockAmount</p>
+    <img src="@(!string.IsNullOrEmpty(Model.deviceDetails.image) ? Model.deviceDetails.image : "https://cdn-icons-png.flaticon.com/512/234/234107.png")" class="fixed-size-img" alt="Product Image">
+    <br><br>
+    <form method="post">
+        <input type="hidden" asp-for="productID" />  @* to save the productID for on post*@
+        <input type="hidden" asp-for="productName" />
+        <button class="btn3 btn-outline-success my-2 my-sm-0" style="margin-top: 20px;" asp-page-handler="AddToCart" type="submit">Add To Cart</button>
+    </form>
+
+    <form method="post">
+        <br>
+        <div class="Review">
+            <label asp-for="reviewDetails.review" class="form-label">Review for Product:</label>
+            <span asp-validation-for="reviewDetails.review"></span>
+            <input asp-for="reviewDetails.review" class="form-control" id="userName" aria-describedby="emailHelp" />
+        </div><br>
+
+        <div class="Rating">
+            <label asp-for="reviewDetails.rating">Rating:</label>
+            <fieldset class="rating">
+                <input type="radio" id="star5" asp-for="reviewDetails.rating" value="5" />
+                <label for="star5">5 stars</label>
+                <input type="radio" id="star4" asp-for="reviewDetails.rating" value="4" />
+                <label for="star4">4 stars</label>
+                <input type="radio" id="star3" asp-for="reviewDetails.rating" value="3" />
+                <label for="star3">3 stars</label>
+                <input type="radio" id="star2" asp-for="reviewDetails.rating" value="2" />
+                <label for="star2">2 stars</label>
+                <input type="radio" id="star1" asp-for="reviewDetails.rating" value="1" />
+                <label for="star1">1 star</label>
+            </fieldset>
+            <input type="hidden" asp-for="reviewDetails.rating" id="ratingValue" />
+            <span asp-validation-for="reviewDetails.rating"></span>
+        </div>
+        <br>
+
+        <input type="hidden" asp-for="productID" />
+
+        <div class="col-12">
+            <button class="btn btn-primary" asp-page-handler="Review" type="submit" value="SignIn">Add Review</button>
+        </div>
+    </form>
+
+</div>
+
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,15 @@
+﻿using DomainLayer;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace LogicLayer.ManagementInterfaces
+{
+    public interface IuserManagement
+    {
+        Task<bool> AuthenticateUser(string userName, string password);
+        void AddUser(string username, string firstName, string lastName, string password, string email, int phoneNumber, PersonEnum role);
+    }
+}

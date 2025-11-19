@@ -1,0 +1,89 @@
+using LogicLayer;
+using DomainLayer;
+using DomainLayer.Interfaces;
+using LogicLayer.Management;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Moq;
+using DomainLayer.Enums;
+using DomainLayer.Objects;
+using DataAccess.TestRepo;
+using LogicLayer.PasswordManagement;
+
+
+namespace TestProject_TechyLAB
+{
+    [TestClass]
+    public class UnitTest1
+    {
+        private IUserData userData;
+        private IStoreData storeData;
+        private UserManagement userManagement;
+
+        [TestInitialize]
+        public void Initialize()
+        {
+            userData = new TestUser(); 
+            
+            userManagement = new UserManagement(userData, storeData);
+        }
+          
+
+        [TestMethod]
+        public void AddUser_ShouldThrowException_WhenUsernameIsShort()
+        {
+            var ex = Assert.ThrowsException<ArgumentException>(
+                () => userManagement.AddUser("us", "John", "Doe", "password", "johndoe@example.com", 123456789, PersonEnum.User)
+            );
+            Assert.AreEqual("Username must be at least 4 characters long.", ex.Message);
+        }
+
+        [TestMethod]
+        public void AddUser_ShouldThrowException_WhenPasswordIsShort()
+        {
+            
+            var ex = Assert.ThrowsException<ArgumentException>(
+                () => userManagement.AddUser("username", "John", "Doe", "pass", "johndoe@example.com", 123456789, PersonEnum.User)
+            );
+            Assert.AreEqual("Password must be at least 6 characters long.", ex.Message);
+        }
+
+        [TestMethod]
+        public void AddUser_ShouldThrowException_WhenEmailIsInvalid()
+        {
+            
+            var ex = Assert.ThrowsException<ArgumentException>(
+                () => userManagement.AddUser("username", "John", "Doe", "password123", "invalid-email", 123456789, PersonEnum.User)
+            );
+            Assert.AreEqual("Invalid email address.", ex.Message);
+        }
+
+        [TestMethod]
+        public void AddUser_ShouldAddUser_WhenValidData()
+        {
+            // Arrange
+            string username = "validuser";
+            string fullName = "John";
+            string lastName = "Doe";
+            string password = "securepassword";
+            string email = "johndoe@example.com";
+            int phoneNumber = 123456789;
+            PersonEnum role = PersonEnum.User;
+
+            // Act
+            userManagement.AddUser(username, fullName, lastName, password, email, phoneNumber, role);
+
+            // Assert
+            var addedUser = ((TestUser)userData).Users.FirstOrDefault(u => u.UserName == username);
+            Assert.IsNotNull(addedUser, "User should be added.");
+            Assert.AreEqual(username, addedUser.UserName, "Username should match.");
+            Assert.AreEqual(fullName, addedUser.FirstName, "First name should match.");
+            Assert.AreEqual(lastName, addedUser.LastName, "Last name should match.");
+            Assert.AreEqual(email, addedUser.Email, "Email should match.");
+            Assert.AreEqual(phoneNumber, addedUser.PhoneNumber, "Phone number should match.");
+            Assert.AreEqual(role, addedUser.Role, "Role should match.");
+            Assert.IsTrue(PasswordUtility.VerifyPassword(password, addedUser.PasswordHash, addedUser.PasswordSalt), "Password should be hashed correctly.");
+        }
+
+
+    }
+}

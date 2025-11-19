@@ -1,0 +1,84 @@
+﻿using LogicLayer.ManagementInterfaces;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using DomainLayer;
+using DomainLayer.Objects;
+using DomainLayer.Interfaces;
+using DomainLayer.ClassModels;
+using System.Data;
+
+namespace LogicLayer.Management
+{
+    public class OrderManagement : IOrderManagement
+    {
+        private readonly IOrderData orderData;
+
+        public OrderManagement(IOrderData orderData)
+        {
+            this.orderData = orderData;
+        }
+
+        public void AddToCart(int userID, int productID)
+        {
+            StatusEnum status = StatusEnum.Progress;
+
+            Order order = new Order(userID, status);
+            //OrderItem orderItem = new OrderItem(productID);
+
+            orderData.AddToCart(order, productID);
+
+
+        }
+
+        public List<OrderList> GetOrderByUserID(int userID, bool isAuthenticated)
+        {
+            if (!isAuthenticated)
+            {
+                throw new ArgumentException("User must be signed in to view shopping cart");
+            }
+
+            Person user = new Person(userID);
+            return orderData.GetOrderByUserID(user);
+        }
+
+        public int GetActiveOrderID(int userID)
+        {
+            return orderData.GetActiveOrderID(userID);
+        }
+
+        public void OrderCheckout(int orderID, DateTime orderDate, decimal totalPrice)
+        {
+            orderDate = DateTime.Now;
+       
+            Order order = new Order(orderID, orderDate, totalPrice);
+            orderData.OrderCheckout(order);
+
+        }
+
+        public List<Order> GetProccessedOrders()
+        {
+            return orderData.GetProccessedOrders();
+        }
+
+        public DataTable GetOrderDetailsById(int orderID)
+        {
+            return orderData.GetOrderDetailsById(orderID);
+
+        }
+
+        public void DispatchOrder(int orderID)
+        {
+            StatusEnum status = StatusEnum.OnDelivery;
+            Order order = new Order(orderID, status);
+            orderData.DispatchOrder(order);
+        }
+
+        public List<Order> GetDispatchedOrders()
+        {
+            return orderData.GetDispatchedOrders();
+        }
+    }
+}

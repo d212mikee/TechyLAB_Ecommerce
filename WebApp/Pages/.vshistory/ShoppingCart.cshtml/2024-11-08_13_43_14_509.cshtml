@@ -1,0 +1,27 @@
+﻿@page
+@model WebApp.Pages.ShoppingCartModel
+@{
+}
+
+<div class="col-md-9 mt-4">
+    <main role="main" class="pb-3">
+        <section class="daily-prices-section">
+            <h2>Shopping Cart:</h2>
+            <div id="productList" class="product-list mt-4">
+                @foreach (var product in Model.ViewOrder)
+                {
+                    <div class="product-item" data-product="@product.orderID">
+                        <div class="product-details">
+                            <span class="product-name">Product ID: @product.productID</span>
+                            <span class="product-price">Product: $@product.productName</span>
+                            <span class="product-weight">Price: @product.price euro</span>
+                        </div>
+                        <div class="product-description">
+                            
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
+    </main>
+</div>

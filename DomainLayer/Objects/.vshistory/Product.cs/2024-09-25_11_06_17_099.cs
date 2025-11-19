@@ -1,0 +1,61 @@
+﻿namespace LogicLayer
+{
+    public class Product
+    {
+        private int productID;
+        private String productName;
+        private String dimensions;
+        private decimal price;
+        private String description;
+        private int stockAmount;
+        private string image;
+        private ProductType productType;
+
+        public Product(String productName, String dimensions, decimal price, String description)
+        {
+            this.productName = productName;
+            this.dimensions = dimensions;
+            this.price = price;
+            this.description = description;
+        }
+
+        public Product(String productName, String dimensions, decimal price, String description, ProductType productType)
+        {
+            this.productName = productName;
+            this.dimensions = dimensions;
+            this.price = price;
+            this.description = description;
+            this.productType = productType;
+        }
+
+        public Product(String productName, String dimensions, decimal price, String description, int stockAmount, string image)
+        {
+            this.productName = productName;
+            this.dimensions = dimensions;
+            this.price = price;
+            this.description = description;
+            this.stockAmount = stockAmount;
+            this.image = image;
+        }
+
+        public int ProductID
+        { get { return productID; } }
+        public String ProductName
+        { get { return productName; } }
+        public String Dimensions
+        { get { return dimensions; } }
+        public decimal Price
+        { get { return price; } }
+        public string Description
+        { get { return description; } }
+        public string Image
+        { get { return image; } }
+        public int StockAmount
+        { get { return stockAmount; } }
+
+        public virtual String details()
+        {
+            return $"{productName}, Price: {price} euros, Dimensions: {dimensions}";
+        }
+    }
+}
